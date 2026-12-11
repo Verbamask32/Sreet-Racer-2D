@@ -1,0 +1,1034 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Street Racer 2D</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    background: #101820;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* MENU */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        linear-gradient(135deg,rgba(5,12,20,.91),rgba(8,25,30,.82));
+}
+
+.menu {
+    width: min(90%, 520px);
+    padding: 38px;
+    text-align: center;
+    background: rgba(15,25,34,.96);
+    border: 1px solid #536474;
+    border-radius: 18px;
+    box-shadow: 0 15px 60px #0009;
+}
+
+.logo {
+    font-size: clamp(32px,6vw,52px);
+    font-weight: 900;
+    font-style: italic;
+    color: #ffca35;
+    text-shadow: 3px 4px 0 #9c4b14;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #aab9c7;
+    letter-spacing: 4px;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+.car-icon {
+    font-size: 65px;
+    margin: 15px 0 25px;
+}
+
+.menu-description {
+    color: #d3dce5;
+    line-height: 1.8;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.main-button {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 9px;
+    background: #f5b923;
+    color: #171717;
+    font-size: 19px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.main-button:hover {
+    background: #ffda60;
+    transform: scale(1.03);
+}
+
+.menu-small {
+    margin-top: 20px;
+    color: #8494a2;
+    font-size: 11px;
+}
+
+/* HUD */
+
+#hud {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    display: flex;
+    gap: 12px;
+    z-index: 2;
+}
+
+.panel {
+    background: rgba(10,15,22,.9);
+    border: 1px solid #536171;
+    border-radius: 10px;
+    padding: 12px 17px;
+    min-width: 105px;
+    box-shadow: 0 4px 15px #0007;
+}
+
+.label {
+    color: #aab8c7;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.value {
+    font-size: 23px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+#ranking {
+    position: fixed;
+    right: 18px;
+    top: 18px;
+    width: 175px;
+    padding: 15px;
+    background: rgba(10,15,22,.9);
+    border: 1px solid #536171;
+    border-radius: 10px;
+    z-index: 2;
+}
+
+#ranking h3 {
+    color: #f5c542;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.rank {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #ffffff15;
+    font-size: 12px;
+}
+
+#controls {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    background: rgba(10,15,22,.9);
+    padding: 13px 17px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.9;
+    z-index: 2;
+}
+
+#restart {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #e6a923;
+    color: #111;
+    border: none;
+    padding: 13px 19px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 3;
+}
+
+#restart:hover {
+    background: #ffd447;
+}
+
+#finishTime {
+    font-size: 28px;
+    color: #ffca35;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+@media(max-width:700px) {
+    #hud {
+        gap: 5px;
+        left: 5px;
+        top: 5px;
+    }
+
+    .panel {
+        min-width: 65px;
+        padding: 8px;
+    }
+
+    .value {
+        font-size: 15px;
+    }
+
+    .label {
+        font-size: 8px;
+    }
+
+    #ranking {
+        right: 5px;
+        top: 110px;
+        width: 130px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<!-- MENU INICIAL -->
+
+<div class="overlay" id="startScreen">
+    <div class="menu">
+        <div class="logo">STREET RACER</div>
+        <div class="subtitle">2D RACING EXPERIENCE</div>
+
+        <div class="car-icon">🏎️</div>
+
+        <div class="menu-description">
+            Prepare-se para acelerar!<br>
+            Dispute contra três adversários,
+            complete três voltas e conquiste
+            o primeiro lugar.
+        </div>
+
+        <button class="main-button" id="startButton">
+            ▶ INICIAR CORRIDA
+        </button>
+
+        <div class="menu-small">
+            W A S D ou SETAS para controlar o carro
+        </div>
+    </div>
+</div>
+
+<!-- TELA FINAL -->
+
+<div class="overlay hidden" id="finishScreen">
+    <div class="menu">
+        <div class="logo" id="finishTitle">CORRIDA!</div>
+
+        <div class="car-icon">🏆</div>
+
+        <div class="menu-description" id="finishDescription">
+            Você terminou a corrida!
+        </div>
+
+        <div id="finishTime"></div>
+
+        <button class="main-button" id="againButton">
+            ↻ JOGAR NOVAMENTE
+        </button>
+
+        <div class="menu-small">
+            STREET RACER 2D
+        </div>
+    </div>
+</div>
+
+<!-- HUD -->
+
+<div id="hud" class="hidden">
+    <div class="panel">
+        <div class="label">Velocidade</div>
+        <div class="value"><span id="speed">0</span> km/h</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Volta</div>
+        <div class="value" id="lap">1 / 3</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Tempo</div>
+        <div class="value" id="time">00:00.00</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Posição</div>
+        <div class="value" id="position">1º</div>
+    </div>
+</div>
+
+<div id="ranking" class="hidden">
+    <h3>🏆 CLASSIFICAÇÃO</h3>
+    <div id="rankingList"></div>
+</div>
+
+<div id="controls" class="hidden">
+    <b>CONTROLES</b><br>
+    W / ↑ : Acelerar<br>
+    S / ↓ : Frear / Ré<br>
+    A / ← : Virar à esquerda<br>
+    D / → : Virar à direita
+</div>
+
+<button id="restart" class="hidden">
+    REINICIAR CORRIDA
+</button>
+
+<script>
+
+// ========================================
+// CONFIGURAÇÕES
+// ========================================
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const ROAD_WIDTH = 170;
+const TOTAL_LAPS = 3;
+
+let gameState = "menu";
+let lastTime = 0;
+let elapsed = 0;
+let raceStart = 0;
+
+let camera = {x:0,y:0};
+
+function resize() {
+    canvas.width = window.innerWidth * devicePixelRatio;
+    canvas.height = window.innerHeight * devicePixelRatio;
+
+    ctx.setTransform(
+        devicePixelRatio,0,0,
+        devicePixelRatio,0,0
+    );
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+const W = () => window.innerWidth;
+const H = () => window.innerHeight;
+
+// ========================================
+// CONTROLES
+// ========================================
+
+const keys = {};
+
+window.addEventListener("keydown",e => {
+    keys[e.key.toLowerCase()] = true;
+
+    if ([
+        "arrowup","arrowdown",
+        "arrowleft","arrowright"," "
+    ].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+    }
+});
+
+window.addEventListener("keyup",e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+function clearKeys() {
+    for (const key in keys) keys[key] = false;
+}
+
+window.addEventListener("blur",clearKeys);
+
+// ========================================
+// PISTA
+// ========================================
+
+const controlPoints = [
+    [0,-600],
+    [500,-550],
+    [950,-250],
+    [1050,250],
+    [750,650],
+    [200,750],
+    [-400,600],
+    [-900,400],
+    [-1050,-100],
+    [-800,-500],
+    [-400,-750]
+];
+
+function makeTrack(points,steps) {
+    const result = [];
+    const n = points.length;
+
+    for(let i=0;i<n;i++) {
+        const p0 = points[(i-1+n)%n];
+        const p1 = points[i];
+        const p2 = points[(i+1)%n];
+        const p3 = points[(i+2)%n];
+
+        for(let j=0;j<steps;j++) {
+            const t=j/steps;
+            const t2=t*t;
+            const t3=t2*t;
+
+            const x=.5*(
+                2*p1[0]+
+                (-p0[0]+p2[0])*t+
+                (2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+
+                (-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3
+            );
+
+            const y=.5*(
+                2*p1[1]+
+                (-p0[1]+p2[1])*t+
+                (2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+
+                (-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3
+            );
+
+            result.push({x,y});
+        }
+    }
+
+    return result;
+}
+
+const track = makeTrack(controlPoints,20);
+const N = track.length;
+
+function segmentLength(i) {
+    const a=track[i%N];
+    const b=track[(i+1)%N];
+    return Math.hypot(b.x-a.x,b.y-a.y);
+}
+
+function tangent(i) {
+    const a=track[i%N];
+    const b=track[(i+1)%N];
+
+    return Math.atan2(b.y-a.y,b.x-a.x);
+}
+
+function trackPosition(index,lane=0) {
+    index = ((index%N)+N)%N;
+
+    const i=Math.floor(index);
+    const t=index-i;
+
+    const a=track[i];
+    const b=track[(i+1)%N];
+
+    const x=a.x+(b.x-a.x)*t;
+    const y=a.y+(b.y-a.y)*t;
+
+    const angle=tangent(i);
+
+    return {
+        x: x-Math.sin(angle)*lane,
+        y: y+Math.cos(angle)*lane,
+        angle
+    };
+}
+
+function nearestTrack(x,y) {
+    let best=Infinity;
+    let bestIndex=0;
+
+    for(let i=0;i<N;i++) {
+        const a=track[i];
+        const b=track[(i+1)%N];
+
+        const dx=b.x-a.x;
+        const dy=b.y-a.y;
+
+        const len2=dx*dx+dy*dy;
+
+        let t=((x-a.x)*dx+(y-a.y)*dy)/len2;
+
+        t=Math.max(0,Math.min(1,t));
+
+        const px=a.x+dx*t;
+        const py=a.y+dy*t;
+
+        const d=Math.hypot(x-px,y-py);
+
+        if(d<best) {
+            best=d;
+            bestIndex=i+t;
+        }
+    }
+
+    return {
+        distance:best,
+        index:bestIndex
+    };
+}
+
+// ========================================
+// CARROS
+// ========================================
+
+function createCar(name,color,isPlayer,index,lane) {
+    const p=trackPosition(index,lane);
+
+    return {
+        name,
+        color,
+        isPlayer,
+
+        x:p.x,
+        y:p.y,
+        angle:p.angle,
+
+        speed:0,
+
+        progress:index,
+        previousProgress:index,
+
+        laps:0,
+        finished:false,
+        finishTime:0,
+
+        // Navegação dos adversários
+        aiIndex:index,
+        lane:lane
+    };
+}
+
+let player;
+let opponents=[];
+
+function createCars() {
+
+    player=createCar(
+        "VOCÊ","#e63946",true,0,35
+    );
+
+    opponents=[
+        createCar("RIVAL 1","#3498db",false,3,-35),
+        createCar("RIVAL 2","#f1c40f",false,6,0),
+        createCar("RIVAL 3","#a855f7",false,9,-65)
+    ];
+}
+
+// ========================================
+// INICIAR E REINICIAR
+// ========================================
+
+function showGame() {
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("finishScreen").classList.add("hidden");
+
+    document.getElementById("hud").classList.remove("hidden");
+    document.getElementById("ranking").classList.remove("hidden");
+    document.getElementById("controls").classList.remove("hidden");
+    document.getElementById("restart").classList.remove("hidden");
+}
+
+function startGame() {
+    clearKeys();
+
+    createCars();
+
+    elapsed=0;
+    raceStart=performance.now();
+
+    camera.x=player.x;
+    camera.y=player.y;
+
+    gameState="racing";
+
+    showGame();
+}
+
+document.getElementById("startButton")
+.addEventListener("click",startGame);
+
+document.getElementById("againButton")
+.addEventListener("click",startGame);
+
+document.getElementById("restart")
+.addEventListener("click",startGame);
+
+// ========================================
+// JOGADOR
+// ========================================
+
+function updatePlayer(dt) {
+
+    if(player.finished) return;
+
+    const accelerating=keys["w"]||keys["arrowup"];
+    const braking=keys["s"]||keys["arrowdown"];
+
+    const left=keys["a"]||keys["arrowleft"];
+    const right=keys["d"]||keys["arrowright"];
+
+    if(accelerating) {
+        player.speed+=280*dt;
+    }
+
+    if(braking) {
+        player.speed-=430*dt;
+    }
+
+    if(!accelerating&&!braking) {
+        player.speed*=Math.pow(.985,dt*60);
+    }
+
+    player.speed=Math.max(
+        -100,
+        Math.min(440,player.speed)
+    );
+
+    const steering=(right?1:0)-(left?1:0);
+
+    const factor=Math.min(
+        1,Math.abs(player.speed)/90
+    );
+
+    player.angle+=
+        steering*2.6*factor*dt*
+        (player.speed>=0?1:-1);
+
+    player.x+=Math.cos(player.angle)*player.speed*dt;
+    player.y+=Math.sin(player.angle)*player.speed*dt;
+
+    const near=nearestTrack(player.x,player.y);
+
+    player.progress=near.index;
+
+    // Penalidade ao sair do asfalto
+    if(near.distance>ROAD_WIDTH/2-12) {
+        player.speed*=Math.pow(.94,dt*60);
+    }
+
+    // Contagem de voltas
+    if(
+        player.previousProgress>N*.8 &&
+        player.progress<N*.2
+    ) {
+        player.laps++;
+
+        if(player.laps>=TOTAL_LAPS) {
+            player.finished=true;
+            player.finishTime=elapsed;
+            finishRace();
+        }
+    }
+
+    player.previousProgress=player.progress;
+}
+
+// ========================================
+// INTELIGÊNCIA ARTIFICIAL
+// ========================================
+
+function updateAI(car,dt) {
+
+    if(car.finished) return;
+
+    // A velocidade representa o deslocamento ao longo
+    // da pista, não uma direção em linha reta.
+
+    const speed=235;
+
+    let remaining=speed*dt;
+
+    while(remaining>0) {
+
+        const index=Math.floor(car.aiIndex)%N;
+
+        const segment=segmentLength(index);
+
+        const fraction=car.aiIndex-Math.floor(car.aiIndex);
+
+        const available=segment*(1-fraction);
+
+        if(remaining>=available) {
+
+            remaining-=available;
+
+            car.aiIndex=index+1;
+
+            if(car.aiIndex>=N) {
+                car.aiIndex=0;
+                car.laps++;
+
+                if(car.laps>=TOTAL_LAPS) {
+                    car.finished=true;
+                }
+            }
+
+        } else {
+
+            car.aiIndex+=remaining/segment;
+            remaining=0;
+        }
+    }
+
+    const p=trackPosition(car.aiIndex,car.lane);
+
+    car.x=p.x;
+    car.y=p.y;
+    car.angle=p.angle;
+    car.speed=speed;
+
+    car.progress=car.aiIndex;
+}
+
+// ========================================
+// DESENHO DA PISTA
+// ========================================
+
+function drawTrack() {
+
+    // Grama
+    ctx.fillStyle="#397c40";
+    ctx.fillRect(-5000,-5000,10000,10000);
+
+    // Textura
+    ctx.fillStyle="#ffffff08";
+
+    for(let x=-3000;x<3000;x+=100) {
+        for(let y=-3000;y<3000;y+=100) {
+            ctx.fillRect(x,y,3,3);
+        }
+    }
+
+    function drawPath() {
+        ctx.beginPath();
+        ctx.moveTo(track[0].x,track[0].y);
+
+        for(let i=1;i<N;i++) {
+            ctx.lineTo(track[i].x,track[i].y);
+        }
+
+        ctx.closePath();
+    }
+
+    // Borda
+    drawPath();
+
+    ctx.strokeStyle="#dedede";
+    ctx.lineWidth=ROAD_WIDTH+20;
+    ctx.lineJoin="round";
+    ctx.lineCap="round";
+    ctx.stroke();
+
+    // Asfalto
+    drawPath();
+
+    ctx.strokeStyle="#303741";
+    ctx.lineWidth=ROAD_WIDTH;
+    ctx.lineJoin="round";
+    ctx.lineCap="round";
+    ctx.stroke();
+
+    // Faixa central
+    drawPath();
+
+    ctx.strokeStyle="#e5e5e5";
+    ctx.lineWidth=3;
+    ctx.setLineDash([25,25]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Linha de largada
+    const p=track[0];
+
+    ctx.save();
+
+    ctx.translate(p.x,p.y);
+    ctx.rotate(tangent(0)+Math.PI/2);
+
+    const size=15;
+
+    for(let i=0;i<12;i++) {
+        for(let j=0;j<2;j++) {
+            ctx.fillStyle=(i+j)%2===0?"white":"#151515";
+
+            ctx.fillRect(
+                -ROAD_WIDTH/2+i*size,
+                -size+j*size,
+                size,
+                size
+            );
+        }
+    }
+
+    ctx.restore();
+}
+
+// ========================================
+// DESENHO DOS CARROS
+// ========================================
+
+function drawCar(car) {
+
+    ctx.save();
+
+    ctx.translate(car.x,car.y);
+    ctx.rotate(car.angle);
+
+    // Sombra
+    ctx.fillStyle="#0008";
+    ctx.fillRect(-19,-11,42,25);
+
+    // Rodas
+    ctx.fillStyle="#111";
+
+    ctx.fillRect(-13,-14,11,6);
+    ctx.fillRect(7,-14,11,6);
+    ctx.fillRect(-13,8,11,6);
+    ctx.fillRect(7,8,11,6);
+
+    // Carroceria
+    ctx.fillStyle=car.color;
+
+    ctx.beginPath();
+    ctx.roundRect(-20,-11,40,22,6);
+    ctx.fill();
+
+    // Para-brisa
+    ctx.fillStyle="#9bd5ed";
+    ctx.fillRect(1,-8,10,16);
+
+    // Faróis
+    ctx.fillStyle="#fff4b0";
+    ctx.fillRect(17,-8,3,5);
+    ctx.fillRect(17,3,3,5);
+
+    // Lanternas
+    ctx.fillStyle="#ff2222";
+    ctx.fillRect(-20,-8,3,5);
+    ctx.fillRect(-20,3,3,5);
+
+    ctx.restore();
+
+    if(car.isPlayer) {
+        ctx.fillStyle="white";
+        ctx.font="bold 13px Arial";
+        ctx.textAlign="center";
+
+        ctx.fillText("VOCÊ",car.x,car.y-27);
+    }
+}
+
+// ========================================
+// CÂMERA
+// ========================================
+
+function updateCamera(dt) {
+
+    camera.x+=(player.x-camera.x)*Math.min(1,dt*5);
+    camera.y+=(player.y-camera.y)*Math.min(1,dt*5);
+}
+
+// ========================================
+// CLASSIFICAÇÃO
+// ========================================
+
+function getRanking() {
+
+    const cars=[player,...opponents];
+
+    return cars.sort((a,b)=>{
+
+        const pa=a.laps*N+a.progress;
+        const pb=b.laps*N+b.progress;
+
+        return pb-pa;
+    });
+}
+
+function updateHUD() {
+
+    document.getElementById("speed").textContent=
+        Math.round(Math.abs(player.speed)*.45);
+
+    document.getElementById("lap").textContent=
+        Math.min(player.laps+1,TOTAL_LAPS)+" / "+TOTAL_LAPS;
+
+    const minutes=Math.floor(elapsed/60);
+
+    const seconds=(elapsed%60)
+        .toFixed(2)
+        .padStart(5,"0");
+
+    document.getElementById("time").textContent=
+        String(minutes).padStart(2,"0")+":"+seconds;
+
+    const ranking=getRanking();
+
+    const position=ranking.indexOf(player)+1;
+
+    document.getElementById("position").textContent=
+        position+"º";
+
+    document.getElementById("rankingList").innerHTML=
+        ranking.map((car,i)=>`
+            <div class="rank">
+                <span>${i+1}º ${car.name}</span>
+                <span style="color:${car.color}">●</span>
+            </div>
+        `).join("");
+}
+
+// ========================================
+// FINAL DA CORRIDA
+// ========================================
+
+function formatTime(seconds) {
+
+    const m=Math.floor(seconds/60);
+    const s=(seconds%60).toFixed(2).padStart(5,"0");
+
+    return String(m).padStart(2,"0")+":"+s;
+}
+
+function finishRace() {
+
+    gameState="finished";
+
+    clearKeys();
+
+    const position=getRanking().indexOf(player)+1;
+
+    document.getElementById("finishTitle").textContent=
+        position===1?"VOCÊ VENCEU!":"CORRIDA CONCLUÍDA!";
+
+    document.getElementById("finishDescription").textContent=
+        position===1
+        ?"Parabéns! Você conquistou o primeiro lugar!"
+        :"Você completou as três voltas!";
+
+    document.getElementById("finishTime").textContent=
+        formatTime(elapsed);
+
+    document.getElementById("finishScreen")
+        .classList.remove("hidden");
+
+    document.getElementById("hud").classList.add("hidden");
+    document.getElementById("ranking").classList.add("hidden");
+    document.getElementById("controls").classList.add("hidden");
+    document.getElementById("restart").classList.add("hidden");
+}
+
+// ========================================
+// RENDERIZAÇÃO
+// ========================================
+
+function draw() {
+
+    ctx.clearRect(0,0,W(),H());
+
+    if(gameState==="menu") {
+        return;
+    }
+
+    ctx.save();
+
+    ctx.translate(
+        W()/2-camera.x,
+        H()/2-camera.y
+    );
+
+    drawTrack();
+
+    for(const car of opponents) {
+        drawCar(car);
+    }
+
+    drawCar(player);
+
+    ctx.restore();
+}
+
+// ========================================
+// LOOP PRINCIPAL
+// ========================================
+
+function loop(now) {
+
+    const dt=Math.min((now-lastTime)/1000,.04);
+
+    lastTime=now;
+
+    if(gameState==="racing") {
+
+        elapsed=(now-raceStart)/1000;
+
+        updatePlayer(dt);
+
+        for(const car of opponents) {
+            updateAI(car,dt);
+        }
+
+        updateCamera(dt);
+        updateHUD();
+    }
+
+    draw();
+
+    requestAnimationFrame(loop);
+}
+
+// ========================================
+// INICIALIZAÇÃO
+// ========================================
+
+requestAnimationFrame(loop);
+
+</script>
+
+</body>
+</html>
